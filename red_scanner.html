@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Vision Scanner</title>
+    <style>
+        /* Pura page Black aur text Red */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: #000000; 
+            color: #FF0000; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Header */
+        .header {
+            width: 100%;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #330000;
+        }
+
+        /* Main Scanner Window */
+        .scanner-container {
+            position: relative;
+            width: 90vw;
+            height: 60vh;
+            margin: 20px 0;
+            border: 2px solid #FF0000; /* Red Border */
+            background: #000;
+            overflow: hidden;
+        }
+
+        video { display: none; }
+        canvas { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Scanning Blue Line */
+        .scan-bar {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: #008cff;
+            box-shadow: 0 0 15px #008cff;
+            z-index: 10;
+            animation: moveScan 2.5s linear infinite;
+        }
+
+        @keyframes moveScan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        /* Control Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            background: transparent;
+            color: #FF0000;
+            border: 2px solid #FF0000;
+            padding: 12px 25px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:active {
+            background: #FF0000;
+            color: #000;
+        }
+
+        .info-text {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #660000; /* Dark Red for subtle text */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <span>STATUS: ACTIVE</span>
+        <span>SCAN: 400%</span>
+    </div>
+
+    <div class="scanner-container">
+        <div class="scan-bar"></div>
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <div class="btn-group">
+        <button onclick="startCamera()">Live Scan</button>
+        <button onclick="window.location.reload()">Reset</button>
+    </div>
+
+    <p class="info-text">SYSTEM SECURE - FORENSIC MODE</p>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "environment" } 
+                });
+                video.srcObject = stream;
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    drawFrame();
+                };
+            } catch (err) {
+                alert("Camera Access Error: " + err.message);
+            }
+        }
+
+        function drawFrame() {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            let frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let d = frame.data;
+            for (let i = 0; i < d.length; i += 4) {
+                d[i+1] = 0;
+                d[i+2] = 0;
+            }
+            ctx.putImageData(frame, 0, 0);
+            requestAnimationFrame(drawFrame);
+        }
+    </script>
+</body>
+</html>
